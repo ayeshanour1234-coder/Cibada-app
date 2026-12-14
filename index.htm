@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <meta http-equiv="Pragma" content="no-cache">
+    <meta http-equiv="Expires" content="0">
+    <title>رفيق رجب - متابعة العبادات</title>
+    <link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+    <link href="https://googleapis.com" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #f4f7f6;
+            --card-bg: #ffffff;
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+            --primary: #0d9488;
+            --primary-light: #ccfbf1;
+            --accent: #f59e0b;
+            --border: #e2e8f0;
+            --done-bg: #ecfdf5;
+            --done-border: #10b981;
+            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+        }
+
+        [data-theme="dark"] {
+            --bg-color: #0f172a;
+            --card-bg: #1e293b;
+            --text-main: #f1f5f9;
+            --text-muted: #94a3b8;
+            --primary: #14b8a6;
+            --primary-light: #115e59;
+            --accent: #fbbf24;
+            --border: #334155;
+            --done-bg: #064e3b;
+            --done-border: #059669;
+            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.3);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Tajawal', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            transition: background-color 0.3s, color 0.3s;
+            padding-bottom: 40px;
+        }
+
+        header {
+            background: linear-gradient(135deg, var(--primary), #0f766e);
+            color: white;
+            padding: 20px 16px 25px;
+            border-bottom-left-radius: 24px;
+            border-bottom-right-radius: 24px;
+            box-shadow: var(--shadow);
+        }
+
+        .top-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .app-title h1 { font-size: 1.4rem; font-weight: 800; }
+        .app-title span { font-size: 0.85rem; opacity: 0.9; }
+        .controls { display: flex; gap: 8px; }
+
+        .icon-btn {
+            background: rgba(255, 255, 255, 0.2);
+            border: none;
+            color: white;
+            width: 38px;
+            height: 38px;
+            border-radius: 12px;
+            font-size: 1.1rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .stats-bar {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            background: rgba(255, 255, 255, 0.15);
+            padding: 12px;
+            border-radius: 16px;
+        }
+
+        .stat-box { display: flex; align-items: center; gap: 10px; }
+        .stat-icon { font-size: 1.6rem; }
+        .stat-info h3 { font-size: 1.1rem; font-weight: 800; }
+        .stat-info p { font-size: 0.75rem; opacity: 0.9; }
+
+        .container { max-width: 600px; margin: 0 auto; padding: 16px; }
+
+        .tools-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-bottom: 22px;
+        }
+
+        .tool-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 18px;
+            padding: 14px;
+            box-shadow: var(--shadow);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            text-align: center;
+        }
+
+        .tool-header {
+            font-size: 0.85rem;
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .tasbih-display { font-size: 1.8rem; font-weight: 800; margin: 4px 0; }
+        .tasbih-select {
+            width: 100%;
+            padding: 4px;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            background: var(--bg-color);
+            color: var(--text-main);
+            font-size: 0.75rem;
+            margin-bottom: 8px;
+            text-align: center;
+        }
+
+        .tool-btn {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 8px;
+            border-radius: 10px;
+            font-weight: 700;
+            font-size: 0.85rem;
+            cursor: pointer;
+            width: 100%;
+        }
+
+        .tool-btn:active { transform: scale(0.96); }
+        .reset-mini { background: none; border: none; color: var(--text-muted); font-size: 0.75rem; cursor: pointer; }
+        .timer-display { font-size: 1.7rem; font-weight: 800; margin: 6px 0; }
+        .timer-presets { display: flex; gap: 4px; justify-content: center; margin-bottom: 8px; }
+        .preset-btn {
+            background: var(--bg-color);
+            border: 1px solid var(--border);
+            color: var(--text-main);
+            padding: 2px 6px;
+            border-radius: 6px;
+            font-size: 0.7rem;
+            cursor: pointer;
+        }
+
+        .section-header { display: flex; justify-content: space-between; align-items: center; margin: 18px 0 10px; }
+        .section-title { font-size: 1rem; font-weight: 800; display: flex; align-items: center; gap: 6px; }
+        .badge {
+            background: var(--primary-light);
+            color: var(--primary);
+            padding: 2px 8px;
+            border-radius: 12px;
+            font-size: 0.75rem;
+            font-weight: 700;
+        }
+        [data-theme="dark"] .badge { color: #fff; }
+
+        .tasks-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+        .task-card {
+            background: var(--card-bg);
+            border: 1.5px solid var(--border);
+            border-radius: 16px;
+            padding: 12px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            min-height: 82px;
+            box-shadow: var(--shadow);
+        }
+
+        .task-card.done { background: var(--done-bg); border-color: var(--done-border); }
+        .task-top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 6px; }
+        .task-icon { font-size: 1.2rem; }
+        .check-circle {
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            border: 2px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.8rem;
+            color: white;
+        }
+        .task-card.done .check-circle { background: var(--done-border); border-color: var(--done-border); }
+        .task-name { font-size: 0.88rem; font-weight: 700; line-height: 1.3; }
+        .task-card.done .task-name { text-decoration: line-through; opacity: 0.8; }
+
+        .weekly-dots { display: flex; gap: 4px; margin-top: 6px; }
+        .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--border); }
+        .dot.filled { background: var(--primary); }
+
+        .friday-section {
+            border: 1.5px dashed var(--accent);
+            border-radius: 20px;
+            padding: 12px;
+            margin-top: 20px;
+            background: rgba(245, 158, 11, 0.04);
+        }
+        .friday-active { border-style: solid; background: rgba(245, 158, 11, 0.08); }
+        .version-footer { text-align: center; margin-top: 30px; font-size: 0.75rem; color: var(--text-muted); }
+    </style>
+</head>
+<body>
+<header>
+    <div class="top-bar">
+        <div class="app-title">
+            <h1>🌙 رفيق رجب</h1>
+            <span id="currentDate">جاري تحميل التاريخ...</span>
+        </div>
+        <div class="controls">
+            <button class="icon-btn" onclick="toggleTheme()" id="themeBtn">🌙</button>
+            <button class="icon-btn" onclick="forceRefresh()">🔄</button>
+        </div>
+    </div>
+    <div class="stats-bar">
+        <div class="stat-box">
+            <span class="stat-icon">🔥</span>
+            <div class="stat-info">
+                <h3 id="streakCount">0 أيام</h3>
+                <p>سلسلة الالتزام</p>
+            </div>
+        </div>
+        <div class="stat-box">
+            <span class="stat-icon">📊</span>
+            <div class="stat-info">
+                <h3 id="dailyProgress">0%</h3>
+                <p>إنجاز اليوم</p>
+            </div>
+        </div>
+    </div>
+</header>
+
+<div class="container">
+    <div class="tools-grid">
+        <div class="tool-card">
+            <div class="tool-header">
+                <span>📿 مسبحة الـ 100</span>
+                <button class="reset-mini" onclick="resetTasbih()">تصفير</button>
+            </div>
+            <select id="dhikrType" class="tasbih-select" onchange="saveDhikrType()">
+                <option value="استغفر الله العظيم">استغفر الله العظيم</option>
+                <option value="سبحان الله وبحمده">سبحان الله وبحمده</option>
+                <option value="لا إله إلا الله">لا إله إلا الله</option>
+                <option value="اللهم صل على نبينا محمد">اللهم صل على نبينا محمد</option>
+                <option value="لا حول ولا قوة إلا بالله">لا حول ولا قوة إلا بالله</option>
+            </select>
+            <div class="tasbih-display"><span id="tasbihCount">0</span><small style="font-size:0.9rem">/100</small></div>
+            <button class="tool-btn" onclick="incrementTasbih()">سبّح (+1)</button>
+        </div>
+
+        <div class="tool-card">
+            <div class="tool-header">
+                <span>⏱️ مؤقت القراءة</span>
+                <button class="reset-mini" onclick="resetTimer()">إعادة</button>
+            </div>
+            <div class="timer-presets">
+                <button class="preset-btn" onclick="setTimer(15)">15د</button>
+                <button class="preset-btn" onclick="setTimer(30)">30د</button>
+                <button class="preset-btn" onclick="setTimer(45)">45د</button>
+            </div>
+            <div class="timer-display" id="timerDisplay">20:00</div>
+            <button class="tool-btn" id="timerBtn" onclick="toggleTimer()">ابدأ التركيز</button>
+        </div>
+    </div>
+
+    <div class="section-header">
+        <div class="section-title">☀️ الأعمال اليومية</div>
+        <span class="badge" id="dailyBadge">0/9</span>
+    </div>
+    <div class="tasks-grid" id="dailyTasksGrid"></div>
+
+    <div class="section-header">
+        <div class="section-title">📅 5 أيام في الأسبوع</div>
+        <span class="badge">ورد أسبوعي</span>
+    </div>
+    <div class="tasks-grid" id="fiveDaysGrid"></div>
+
+    <div class="section-header">
+        <div class="section-title">🎓 مرتين في الأسبوع</div>
+        <span class="badge">تزكية وعلم</span>
+    </div>
+    <div class="tasks-grid" id="twoDaysGrid"></div>
+
+    <div class="friday-section" id="fridayBox">
+        <div class="section-header" style="margin-top:0">
+            <div class="section-title">🕌 سنن وأعمال يوم الجمعة</div>
+            <span class="badge" id="fridayStatus">أسبوعي</span>
+        </div>
+        <div class="tasks-grid" id="fridayGrid"></div>
+    </div>
+
+    <div class="version-footer">الإصدار 2.0 • يتم الحفظ تلقائياً في جهازك</div>
+</div>
+<script>
+const TASKS_CONFIG = {
+    daily: [
+        { id: 'd1', name: 'الصلوات في أول أوقاتها', icon: '🕌' },
+        { id: 'd2', name: 'أذكار الاستيقاظ + الصباح', icon: '🌅' },
+        { id: 'd3', name: 'ورد القرآن بتركيز وتأمل', icon: '📖' },
+        { id: 'd4', name: 'ورد سماع', icon: '🎧' },
+        { id: 'd5', name: 'أذكار المساء', icon: '🌇' },
+        { id: 'd6', name: 'أذكار النوم', icon: '🛌' },
+        { id: 'd7', name: '١٠٠ ذكر (حسب اليوم)', icon: '📿' },
+        { id: 'd8', name: 'قراءة كتاب', icon: '📚' },
+        { id: 'd9', name: 'رياضة', icon: '🏃‍♂️' }
+    ],
+    fiveDays: [
+        { id: 'w5_1', name: 'محاضرة زاد المفسرين', icon: '🎙️', target: 5 },
+        { id: 'w5_2', name: 'مراجعة حزب', icon: '🔄', target: 5 },
+        { id: 'w5_3', name: 'حفظ ربع جديد', icon: '✨', target: 5 }
+    ],
+    twoDays: [
+        { id: 'w2_1', name: 'دورة الاستعداد لرمضان', icon: '🌙', target: 2 }
+    ],
+    friday: [
+        { id: 'f1', name: 'خدمة خاصة للوالدين', icon: '❤️' },
+        { id: 'f2', name: 'صدقة', icon: '🤝' },
+        { id: 'f3', name: 'صلة رحم', icon: '👨‍👩‍👧‍👦' },
+        { id: 'f4', name: '١٠٠ صلاة على النبي ﷺ', icon: '🌿' }
+    ]
+};
+
+const STORAGE_KEY = 'rajab_app_v2_data';
+let appData = JSON.parse(localStorage.getItem(STORAGE_KEY)) || {
+    theme: 'light', lastDate: new Date().toDateString(), weekId: getWeekNumber(new Date()),
+    streak: 0, dailyDone: {}, weeklyCounts: {}, weeklyDoneToday: {}, fridayDone: {},
+    tasbih: 0, dhikrType: 'استغفر الله العظيم'
+};
+
+function checkDayReset() {
+    const todayStr = new Date().toDateString();
+    const currentWeek = getWeekNumber(new Date());
+    if (appData.lastDate !== todayStr) {
+        const yesterdayCount = Object.values(appData.dailyDone).filter(Boolean).length;
+        if (yesterdayCount >= 6) { appData.streak += 1; }
+        else {
+            const diffDays = Math.ceil(Math.abs(new Date(todayStr) - new Date(appData.lastDate)) / (86400000));
+            if (diffDays > 1) appData.streak = 0;
+        }
+        appData.dailyDone = {}; appData.weeklyDoneToday = {}; appData.tasbih = 0; appData.lastDate = todayStr;
+    }
+    if (appData.weekId !== currentWeek) {
+        appData.weeklyCounts = {}; appData.fridayDone = {}; appData.weekId = currentWeek;
+    }
+    saveData();
+}
+
+function getWeekNumber(d) {
+    d = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()));
+    d.setUTCDate(d.getUTCDate() + 4 - (d.getUTCDay() || 7));
+    return Math.ceil((((d - new Date(Date.UTC(d.getUTCFullYear(), 0, 1))) / 86400000) + 1) / 7);
+}
+
+function saveData() { localStorage.setItem(STORAGE_KEY, JSON.stringify(appData)); renderAll(); }
+
+function setupDate() {
+    const now = new Date();
+    document.getElementById('currentDate').innerText = now.toLocaleDateString('ar-SA', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+    if (now.getDay() === 5) {
+        document.getElementById('fridayBox').classList.add('friday-active');
+        document.getElementById('fridayStatus').innerText = 'اليوم الجمعة ✨';
+    }
+}
+
+function renderAll() {
+    document.documentElement.setAttribute('data-theme', appData.theme);
+    document.getElementById('themeBtn').innerText = appData.theme === 'dark' ? '☀️' : '🌙';
+    document.getElementById('tasbihCount').innerText = appData.tasbih;
+    document.getElementById('dhikrType').value = appData.dhikrType;
+
+    const dailyGrid = document.getElementById('dailyTasksGrid');
+    dailyGrid.innerHTML = '';
+    let dailyCompleted = 0;
+    TASKS_CONFIG.daily.forEach(t => {
+        const isDone = !!appData.dailyDone[t.id];
+        if (isDone) dailyCompleted++;
+        dailyGrid.innerHTML += `<div class="task-card ${isDone ? 'done' : ''}" onclick="toggleDaily('${t.id}')"><div class="task-top"><span class="task-icon">${t.icon}</span><div class="check-circle">${isDone ? '✓' : ''}</div></div><div class="task-name">${t.name}</div></div>`;
+    });
+
+    document.getElementById('dailyBadge').innerText = `${dailyCompleted}/${TASKS_CONFIG.daily.length}`;
+    document.getElementById('dailyProgress').innerText = `${Math.round((dailyCompleted / TASKS_CONFIG.daily.length) * 100)}%`;
+    document.getElementById('streakCount').innerText = `${appData.streak} أيام`;
+
+    renderWeeklyGrid('fiveDaysGrid', TASKS_CONFIG.fiveDays);
+    renderWeeklyGrid('twoDaysGrid', TASKS_CONFIG.twoDays);
+
+    const fridayGrid = document.getElementById('fridayGrid');
+    fridayGrid.innerHTML = '';
+    TASKS_CONFIG.friday.forEach(t => {
+        const isDone = !!appData.fridayDone[t.id];
+        fridayGrid.innerHTML += `<div class="task-card ${isDone ? 'done' : ''}" onclick="toggleFriday('${t.id}')"><div class="task-top"><span class="task-icon">${t.icon}</span><div class="check-circle">${isDone ? '✓' : ''}</div></div><div class="task-name">${t.name}</div></div>`;
+    });
+}
+
+function renderWeeklyGrid(elId, list) {
+    const c = document.getElementById(elId); c.innerHTML = '';
+    list.forEach(t => {
+        const count = appData.weeklyCounts[t.id] || 0;
+        const doneToday = !!appData.weeklyDoneToday[t.id];
+        let dots = '';
+        for (let i = 0; i < t.target; i++) dots += `<span class="dot ${i < count ? 'filled' : ''}"></span>`;
+        c.innerHTML += `<div class="task-card ${doneToday ? 'done' : ''}" onclick="toggleWeekly('${t.id}', ${t.target})"><div class="task-top"><span class="task-icon">${t.icon}</span><span style="font-size:0.75rem; font-weight:700; color:var(--primary)">${count}/${t.target}</span></div><div class="task-name">${t.name}</div><div class="weekly-dots">${dots}</div></div>`;
+    });
+}
+
+function toggleDaily(id) { appData.dailyDone[id] = !appData.dailyDone[id]; if (navigator.vibrate) navigator.vibrate(30); saveData(); }
+function toggleFriday(id) { appData.fridayDone[id] = !appData.fridayDone[id]; if (navigator.vibrate) navigator.vibrate(30); saveData(); }
+function toggleWeekly(id, target) {
+    let count = appData.weeklyCounts[id] || 0;
+    if (!appData.weeklyDoneToday[id]) {
+        if (count < target) { appData.weeklyCounts[id] = count + 1; appData.weeklyDoneToday[id] = true; }
+        else { appData.weeklyCounts[id] = 0; }
+    } else {
+        appData.weeklyCounts[id] = Math.max(0, count - 1); appData.weeklyDoneToday[id] = false;
+    }
+    if (navigator.vibrate) navigator.vibrate(30); saveData();
+}
+
+function incrementTasbih() {
+    appData.tasbih += 1; if (navigator.vibrate) navigator.vibrate(25);
+    if (appData.tasbih === 100) { if (navigator.vibrate) navigator.vibrate(200); appData.dailyDone['d7'] = true; }
+    saveData();
+}
+function resetTasbih() { appData.tasbih = 0; saveData(); }
+function saveDhikrType() { appData.dhikrType = document.getElementById('dhikrType').value; saveData(); }
+
+let timerSeconds = 20 * 60, timerInterval = null, isRunning = false;
+function updateTimerDisplay() {
+    document.getElementById('timerDisplay').innerText = `${Math.floor(timerSeconds / 60).toString().padStart(2, '0')}:${(timerSeconds % 60).toString().padStart(2, '0')}`;
+}
+function setTimer(m) { clearInterval(timerInterval); isRunning = false; timerSeconds = m * 60; document.getElementById('timerBtn').innerText = 'ابدأ التركيز'; updateTimerDisplay(); }
+function toggleTimer() {
+    const btn = document.getElementById('timerBtn');
+    if (isRunning) { clearInterval(timerInterval); isRunning = false; btn.innerText = 'استكمال'; }
+    else {
+        isRunning = true; btn.innerText = 'إيقاف مؤقت';
+        timerInterval = setInterval(() => {
+            if (timerSeconds > 0) { timerSeconds--; updateTimerDisplay(); }
+            else { clearInterval(timerInterval); isRunning = false; btn.innerText = 'اكتمل الوقت! 🎉'; if (navigator.vibrate) navigator.vibrate(300); }
+        }, 1000);
+    }
+}
+function resetTimer() { setTimer(20); }
+function toggleTheme() { appData.theme = appData.theme === 'light' ? 'dark' : 'light'; saveData(); }
+function forceRefresh() { window.location.href = window.location.pathname + '?v=' + new Date().getTime(); }
+
+checkDayReset(); setupDate(); renderAll();
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('./sw.js');
+}
+</script>
+</body>
+</html>
